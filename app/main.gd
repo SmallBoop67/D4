@@ -16,13 +16,20 @@ var session := Session.new(GRID)
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
+var ember := MeshInstance3D.new()
+var score_label := Label.new()
 var _clock := 0.0
 
 
 func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
+	_build_hud()
+	ember.mesh = meshes["ember"]
+	add_child(ember)
 	_draw_dragon()
+	_draw_ember()
+	_draw_score()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
@@ -38,6 +45,9 @@ func _process(delta: float) -> void:
 		_clock -= TICK_SECONDS
 		session.tick()
 		_draw_dragon()
+		_draw_ember()
+		_draw_score()
+		ember.rotation.y += delta * 1.5
 	_follow(delta)
 
 
@@ -75,3 +85,20 @@ func _draw_dragon() -> void:
 
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
+
+
+func _build_hud() -> void:
+	var hud := CanvasLayer.new()
+	score_label.position = Vector2(16, 12)
+	score_label.add_theme_font_size_override("font_size", 32)
+	hud.add_child(score_label)
+	add_child(hud)
+
+
+func _draw_ember() -> void:
+	ember.visible = session.has_ember
+	ember.position = _center(session.ember)
+
+
+func _draw_score() -> void:
+	score_label.text = "Embers: %d" % session.score
