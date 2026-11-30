@@ -89,14 +89,21 @@ def srgb(hex_code):
 def make_materials():
     """One material per voxel character. Runs after reset_scene(), which would erase them."""
     PALETTE.update({
-        "#": pbr_material("Scales", "#2f9e5b", metallic=0.2, roughness=0.45),
-        "*": pbr_material("Gold", "#f2bf3a", metallic=1.0, roughness=0.3),
-        "e": pbr_material("Eye", "#ffb22e", emission="#ffa21a", strength=4.0),
-        "o": pbr_material("Ember", "#ff6a1a", emission="#ff4a08", strength=3.0),
+        # phoenix
+        "u": pbr_material("Underplumage", "#f2a33a", roughness=0.6),
+        "p": pbr_material("Plumage", "#c8321e", roughness=0.55),
+        "b": pbr_material("Beak", "#e8c25a", metallic=1.0, roughness=0.3),
+        "s": pbr_material("SpineFlame", "#ff7a1a", emission="#cc5911", strength=3.0),
+        "e": pbr_material("Eye", "#fff1a8", emission="#ffe27a", strength=5.0),
+        # embers: food and the phoenix's tail tip
+        "m": pbr_material("Ember", "#ff6a1a", emission="#cc5911", strength=3.0),
         "c": pbr_material("EmberCore", "#ffd27a", emission="#ffb347", strength=6.0),
-        "s": pbr_material("Stone", "#9e9883", roughness=0.85),
-        "t": pbr_material("Moss", "#6f8558", roughness=0.9),
-        "w": pbr_material("Brick", "#6b4d3d", roughness=0.9),
+        # ground: basalt with lava cracks, and obsidian walls
+        "x": pbr_material("Basalt", "#2e2c31", roughness=0.9),
+        "f": pbr_material("BasaltFleck", "#3d3a40", roughness=0.85),
+        "l": pbr_material("LavaCrack", "#bb6c2b", emission="#55210F", strength=1.6),
+        "o": pbr_material("Obsidian", "#16111d", roughness=0.12),
+        "n": pbr_material("ObsidianSheen", "#2c2338", roughness=0.3),
     })
 
 
@@ -126,77 +133,118 @@ def voxels(bm, layers, below_ground=0):
 
 def build_head(bm):
     voxels(bm, ["""
-        .##.
-        ####
-        ####
-        .##.
+        ....
+        .uu.
+        uuuu
+        .uu.
+        """, """
+        .bb.
+        eppe
+        pppp
+        .pp.
         """, """
         ....
-        e##e
-        .##.
-        .##.
+        .ss.
+        .ss.
+        ....
         """, """
         ....
         ....
-        *..*
+        .ss.
         ....
         """])
 
 
 def build_straight(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        .##.
-        .##.
+        .uu.
+        .uu.
+        .uu.
+        .uu.
+        """, """
+        .pp.
+        .pp.
+        .pp.
+        .pp.
         """, """
         ....
-        .*..
+        .ss.
+        .ss.
         ....
-        .*..
         """])
 
 
 def build_turn(bm):
     voxels(bm, ["""
         ....
-        .###
-        .###
-        .##.
+        .uuu
+        .uuu
+        .uu.
+        """, """
+        ....
+        .ppp
+        .ppp
+        .pp.
+        """, """
+        ....
+        .ss.
+        .ss.
+        ....
         """])
 
 
 def build_tail(bm):
     voxels(bm, ["""
-        .##.
-        .##.
-        ..#.
-        ..o.
+        .uu.
+        .uu.
+        .uu.
+        ....
+        """, """
+        .pp.
+        .pp.
+        pppp
+        m..m
+        """, """
+        ....
+        ....
+        .pp.
+        .mm.
         """])
 
 
 def build_floor(bm):
     voxels(bm, ["""
-        ssst
-        stss
-        ssss
-        tsss
+        xxfx
+        xlxx
+        xxlf
+        fxxx
         """], below_ground=1)
 
 
 def build_wall(bm):
     voxels(bm, ["""
-        wwww
-        wwww
-        wwww
-        wwww
-        """] * 3)
+        oooo
+        oono
+        oooo
+        nooo
+        """, """
+        onoo
+        oooo
+        ooon
+        oooo
+        """, """
+        o.no
+        ooo.
+        .ooo
+        on.o
+        """])
+
 
 def build_ember(bm):
     voxels(bm, ["""
         ....
-        .oo.
-        .oo.
+        .mm.
+        .mm.
         ....
         """, """
         ....
@@ -205,8 +253,8 @@ def build_ember(bm):
         ....
         """, """
         ....
-        ..o.
-        .o..
+        ..m.
+        .m..
         ....
         """])
 

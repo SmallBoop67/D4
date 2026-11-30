@@ -72,4 +72,4 @@ versions we run (Godot 4.7, Blender 5.2). Add a row when a decision depends on o
 
 | Claim | Source (link) | How we checked it |
 | --- | --- | --- |
-| _what the tool does_ | _manual page or source file_ | _what we ran or looked at_ |
+| emission strength survives glTF export: the exporter writes it with `KHR_materials_emissive_strength` | [Emissive](https://docs.blender.org/manual/en/5.2/addons/scene_gltf2.html#emissive) | run `deno task art` then `deno task kit` or looking directly at `art/dragon_kit.glb` |
