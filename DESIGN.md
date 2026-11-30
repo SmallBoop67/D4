@@ -14,7 +14,7 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
-| _item_ | _group_ | _what you will be able to show_ |
+| Rival | Systems | Rival blue snake that tries to steal your embers where collision results in death and headon collisions are decided by who is longer |
 | _item_ | _group_ | _what you will be able to show_ |
 
 ## Words we use
@@ -38,6 +38,18 @@ already here from the starter; keep them accurate as you change things.
 | over | the run has ended: head hit a wall or a body part. Ticks change nothing once over | `Session.over` |
 | crash | head hits solid tile (wall) or body cell | `Session.tick()` |
 | restart | spacebar after a crash starts a new session on the board with a new seed | `_restart()` in `app/main.gd` |
+| rival | builds the rival's pieces and color palette | `RIVAL`, `RIVAL_SWAP`, `def rival(build)` in `tools/build_art.py` |
+| draw_one | helper function for draw_dragon which now focuses on drawing each dragon | `_draw_one()` in `app/main.gd` |
+| controller | decides which way a dragon should face this tick | `core/controllers/controller.gd` |
+| steer | AI steering system for the rival | `steer()` in `core/controllers/greedy_controller.gd` |
+| room | BFS helps determine if there is room when rival decides to move into a certain area | `_room()` in `core/controllers/greedy_controller.gd` |
+| distance | helper function that returns distance for steer | `_distance()` in `core/controllers/greedy_controller.gd` |
+| alive | bool status on whether or not they're alive | `alive` in `core/dragon.gd` |
+| grow | function that tells whether or not to increase length of dragon | `grow()` in `core/dragon.gd` |
+| growth | cells added per ember eaten | `GROWTH` in `core/session.gd` |
+| turn | function that dictates the first turn and starts the run | `turn()` in `core/session.gd` |
+| opponent | controllers use this to look around for rival | `opponent()` in `core/session.gd` |
+| crashes | determines whether or not they collide with a cell based off is_open() | `crashes_()` in `core/session.gd` |
 
 ## Where things live
 
