@@ -13,6 +13,8 @@ var ember := Vector2i.ZERO
 var has_ember := false
 var score := 0
 var rng := RandomNumberGenerator.new()
+var started := false
+var over := false
 
 
 func _init(grid_size: Vector2i, seed_value := 121) -> void:
@@ -22,12 +24,23 @@ func _init(grid_size: Vector2i, seed_value := 121) -> void:
 	_place_ember()
 
 
-## One step of the rules. TODO for D4: food, growth, and collisions with the dragon's
-## own body and with solid tiles (board.is_solid). Each needs the dragon and something
-## else, which is why they go here rather than in Dragon.tick.
+## player's first turn also starts the run
+func turn(direction: Vector2i) -> void:
+	started = true
+	dragon.turn(direction)
+
+
+## One step of the rules: move, then crash or eat. The tail has already moved when the
+## head is checked, so entering the cell the tail just left is safe.
 func tick() -> void:
+	if not started or over:
+		return
 	dragon.tick()
-	if has_ember and dragon.body[0] == ember:
+	var head := dragon.body[0]
+	if board.is_solid(head) or head in dragon.body.slice(1):
+		over = true
+		return
+	if has_ember and head == ember:
 		score += SCORE_PER_EMBER
 		dragon.grow(GROWTH)
 		_place_ember()

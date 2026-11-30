@@ -18,6 +18,7 @@ var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
 var ember := MeshInstance3D.new()
 var score_label := Label.new()
+var message := Label.new()
 var _clock := 0.0
 
 
@@ -27,16 +28,30 @@ func _ready() -> void:
 	_build_hud()
 	ember.mesh = meshes["ember"]
 	add_child(ember)
-	_draw_dragon()
-	_draw_ember()
-	_draw_score()
+	_draw_all()
 
 
 ## Input arrives as events, so even a tap shorter than one frame is never missed.
 func _unhandled_input(event: InputEvent) -> void:
+	if session.over:
+		if _is_space(event):
+			_restart()
+		return
 	for action in DIRECTIONS:
 		if event.is_action_pressed(action):
-			session.dragon.turn(DIRECTIONS[action])
+			session.turn(DIRECTIONS[action])
+
+
+func _is_space(event: InputEvent) -> bool:
+	return (
+		event is InputEventKey and event.pressed and not event.echo and event.keycode == KEY_SPACE
+	)
+
+
+func _restart() -> void:
+	session = Session.new(GRID, randi())
+	_clock = 0.0
+	_draw_all()
 
 
 func _process(delta: float) -> void:
@@ -44,9 +59,7 @@ func _process(delta: float) -> void:
 	while _clock >= TICK_SECONDS:
 		_clock -= TICK_SECONDS
 		session.tick()
-		_draw_dragon()
-		_draw_ember()
-		_draw_score()
+		_draw_all()
 	_follow(delta)
 	ember.rotation.y += delta * 1.5
 
@@ -92,6 +105,11 @@ func _build_hud() -> void:
 	score_label.position = Vector2(16, 12)
 	score_label.add_theme_font_size_override("font_size", 32)
 	hud.add_child(score_label)
+	message.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	message.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	message.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	message.add_theme_font_size_override("font_size", 40)
+	hud.add_child(message)
 	add_child(hud)
 
 
@@ -102,3 +120,20 @@ func _draw_ember() -> void:
 
 func _draw_score() -> void:
 	score_label.text = "Embers: %d" % session.score
+
+
+func _draw_message() -> void:
+	message.visible = not session.started or session.over
+	if session.over:
+		message.text = (
+			"The Dragon's flame went out with %d embers\nSpace to try again" % session.score
+		)
+	else:
+		message.text = "Press an arrow key to turn"
+
+
+func _draw_all() -> void:
+	_draw_dragon()
+	_draw_ember()
+	_draw_score()
+	_draw_message()

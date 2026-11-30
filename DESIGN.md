@@ -26,7 +26,7 @@ already here from the starter; keep them accurate as you change things.
 | --- | --- | --- |
 | cell | one square of the grid | `Vector2i` |
 | session | one run at the game, from the first tick until it ends; owns the board and the dragon | `Session` in `core/session.gd` |
-| tick | one step of the rules; the dragon moves one cell | `Session.tick()`, `Dragon.tick()` |
+| tick | one step of the rules; the dragon moves one cell until run is over | `Session.tick()`, `Dragon.tick()` |
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
 | ember | what the dragon eats. 1 on the board at a time & never under the dragon | `Session.ember`, `Session.has_ember`, `"ember"` in `PICKUPS` within `tools/build_art.py` |
@@ -34,7 +34,10 @@ already here from the starter; keep them accurate as you change things.
 | score | number of embers eaten during a session | `Session.score` |
 | seed | a random number to determine ember placements, same seed places same embers across sessions | `Session.rng`, `Session._init(grid_size, seed_value)` |
 | pickup | a model that is neither dragon nor ground | `PICKUPS` in `tools/build_art.py` |
-| _word_ | _meaning_ | _where_ |
+| started | the run begins: set by first arrow key, otherwise nothing moves | `Session.started`, `Session.turn()` |
+| over | the run has ended: head hit a wall or a body part. Ticks change nothing once over | `Session.over` |
+| crash | head hits solid tile (wall) or body cell | `Session.tick()` |
+| restart | spacebar after a crash starts a new session on the board with a new seed | `_restart()` in `app/main.gd` |
 
 ## Where things live
 
