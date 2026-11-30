@@ -7,14 +7,19 @@ const MAX_QUEUED_TURNS := 2
 var size: Vector2i
 var body: Array[Vector2i] = []  # head first
 var heading := Vector2i.RIGHT
+var alive := true
 var _turns: Array[Vector2i] = []  # turns wait here until the next tick (Command)
 var _pending_growth := 0
 
 
-func _init(grid_size: Vector2i, length := 4) -> void:
+func _init(
+	grid_size: Vector2i, length := 4, start := Vector2i(-1, -1), facing := Vector2i.RIGHT
+) -> void:
 	size = grid_size
-	@warning_ignore("integer_division")  # the middle cell, rounded down, on purpose
-	var start := grid_size / 2
+	heading = facing
+	if start == Vector2i(-1, -1):
+		@warning_ignore("integer_division")  # the middle cell, rounded down, on purpose
+		start = grid_size / 2
 	for i in length:
 		body.append(start - heading * i)
 

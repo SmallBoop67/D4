@@ -104,6 +104,10 @@ def make_materials():
         "l": pbr_material("LavaCrack", "#bb6c2b", emission="#55210F", strength=1.6),
         "o": pbr_material("Obsidian", "#16111d", roughness=0.12),
         "n": pbr_material("ObsidianSheen", "#2c2338", roughness=0.3),
+        # rival: same shapes as the phoenix, cool colors (keys are only lookup names)
+        "V": pbr_material("RivalUnderplumage", "#9fd3ff", roughness=0.6),
+        "P": pbr_material("RivalPlumage", "#2a6fd6", roughness=0.55),
+        "S": pbr_material("RivalSpineFlame", "#3aa0ff", emission="#1f6fcc", strength=3.0),
     })
 
 
@@ -274,6 +278,28 @@ PICKUPS = {  # things on the board that are neither dragon nor ground
     "ember": build_ember,
 }
 
+RIVAL_SWAP = {"u": "V", "p": "P", "s": "S"}  # phoenix letter -> rival material
+
+
+def rival(build):
+    """The same piece in the rival's colors. Remaps the palette while the builder runs,
+    then puts it back, so the player's pieces are never affected."""
+
+    def build_rival(bm):
+        original = dict(PALETTE)
+        for old, new in RIVAL_SWAP.items():
+            PALETTE[old] = PALETTE[new]
+        try:
+            build(bm)
+        finally:
+            PALETTE.clear()
+            PALETTE.update(original)
+
+    return build_rival
+
+
+RIVAL = {f"rival_{name}": rival(build) for name, build in PIECES.items()}
+
 
 # --- Objects and layout ---------------------------------------------------------
 
@@ -308,10 +334,9 @@ def lay_out_kit(scene):
     """One row per registry, so a GLB viewer shows a tidy catalog instead of every piece
     stacked on the origin. Each mesh is still modeled around its own cell's center."""
     spacing = 1.5
-    for row, registry in enumerate([PIECES, TILES, PICKUPS]):
+    for row, registry in enumerate([PIECES, TILES, PICKUPS, RIVAL]):
         for column, (name, build) in enumerate(registry.items()):
             make_object(scene, name, build, location=(column * spacing, -row * spacing, 0))
-
 
 # --- Export ---------------------------------------------------------------------
 

@@ -12,9 +12,9 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(GRID, randi())
+var session := Session.new(GRID, randi(), GreedyController.new())
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
-var segments: Array[MeshInstance3D] = []
+var segment_pools: Array = []  # one array of MeshInstance3D per dragon
 var camera := Camera3D.new()
 var ember := MeshInstance3D.new()
 var score_label := Label.new()
@@ -49,7 +49,7 @@ func _is_space(event: InputEvent) -> bool:
 
 
 func _restart() -> void:
-	session = Session.new(GRID, randi())
+	session = Session.new(GRID, randi(), GreedyController.new())
 	_clock = 0.0
 	_draw_all()
 
@@ -79,22 +79,32 @@ func _follow(delta: float) -> void:
 
 
 func _draw_dragon() -> void:
-	var body := session.dragon.body
+	while segment_pools.size() < session.dragons.size():
+		segment_pools.append([])
+	for i in session.dragons.size():
+		_draw_one(session.dragons[i], segment_pools[i], i)
+
+
+func _draw_one(dragon: Dragon, segments: Array, index: int) -> void:
+	var body := dragon.body
 	while segments.size() < body.size():
 		var segment := MeshInstance3D.new()
 		add_child(segment)
 		segments.append(segment)
 	var placed := Kit.layout(body)
 	for i in segments.size():
-		var segment := segments[i]
-		segment.visible = i < body.size()
+		var segment: MeshInstance3D = segments[i]
+		# A dead rival disappears; the player's dragon stays where it crashed, as before.
+		segment.visible = i < body.size() and (dragon.alive or index == 0)
 		if not segment.visible:
 			continue
 		var cell := body[i]
-		segment.mesh = meshes[Kit.Piece.keys()[placed[i][0]].to_lower()]
+		var piece_name = Kit.Piece.keys()[placed[i][0]].to_lower()
+		if index > 0:
+			piece_name = "rival_" + piece_name
+		segment.mesh = meshes[piece_name]
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
-
 
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
