@@ -12,7 +12,7 @@ const DIRECTIONS := {
 	"ui_right": Vector2i.RIGHT,
 }
 
-var session := Session.new(GRID)
+var session := Session.new(GRID, randi())
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segments: Array[MeshInstance3D] = []
 var camera := Camera3D.new()
@@ -47,8 +47,8 @@ func _process(delta: float) -> void:
 		_draw_dragon()
 		_draw_ember()
 		_draw_score()
-		ember.rotation.y += delta * 1.5
 	_follow(delta)
+	ember.rotation.y += delta * 1.5
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
