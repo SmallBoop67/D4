@@ -13,3 +13,8 @@ const RIVAL := Color("c2361b")
 const FRAME := Color(1, 1, 1, 0.6)
 
 var session: Session = null
+
+func show_session(s: Session) -> void:
+	session = s
+	size = Vector2(s.board.size * CELL_PX)
+	queue_redraw()
