@@ -78,8 +78,8 @@ _Pick one idea you used earlier this quarter in TypeScript (for example a Comman
 a core kept apart from the framework, data-driven content, or a boundary gate) and
 describe its transfer at three levels:_
 
-- _**The problem:** what goes wrong without it, in any engine or language._
-- _**The practice:** what we do about it, the same here as in our TypeScript Demos._
+- **The problem:** game rules within engine callbacks are difficult to test and future changes often break things.
+- _**The practice:** Rules live separate within `core/` with the engine being able to adapt to changes. This also makes creating and running tests easier so you can verify things without having to fully run and manually test the rules.
 - _**The mechanism:** how Godot, GDScript, or Blender does it, and what changed from
   TypeScript (what got easier, what got harder, what we had to give up)._
 
