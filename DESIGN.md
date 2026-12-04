@@ -29,7 +29,7 @@ already here from the starter; keep them accurate as you change things.
 | tick | one step of the rules; the dragon moves one cell until run is over | `Session.tick()`, `Dragon.tick()` |
 | tile kind | what a cell is made of, such as `floor` or `wall` | `Board.TILES`, `TILES` in `tools/build_art.py` |
 | piece | one model in the kit: head, straight, turn, tail | `Kit.Piece`, `PIECES` in `tools/build_art.py` |
-| ember | what the dragon eats. 1 on the board at a time & never under the dragon | `Session.ember`, `Session.has_ember`, `"ember"` in `PICKUPS` within `tools/build_art.py` |
+| ember | what the dragon eats. EMBER_COUNT on the board at a time & never under the dragon | `Session.ember`, `Session.has_ember`, `"ember"` in `PICKUPS` within `tools/build_art.py` |
 | growth | cells the dragon still needs to add (after eating) | `Dragon.grow()`, `Dragon._pending_growth`, `Session.GROWTH` |
 | score | number of embers eaten during a session | `Session.score` |
 | seed | a random number to determine ember placements, same seed places same embers across sessions | `Session.rng`, `Session._init(grid_size, seed_value)` |

@@ -16,7 +16,7 @@ var session := Session.new(GRID, randi(), GreedyController.new())
 var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (Flyweight)
 var segment_pools: Array = []  # one array of MeshInstance3D per dragon
 var camera := Camera3D.new()
-var ember := MeshInstance3D.new()
+var ember_pool: Array[MeshInstance3D] = []
 var score_label := Label.new()
 var message := Label.new()
 var _clock := 0.0
@@ -26,8 +26,6 @@ func _ready() -> void:
 	meshes = Stage.load_kit()
 	_build_stage()
 	_build_hud()
-	ember.mesh = meshes["ember"]
-	add_child(ember)
 	_draw_all()
 
 
@@ -61,7 +59,8 @@ func _process(delta: float) -> void:
 		session.tick()
 		_draw_all()
 	_follow(delta)
-	ember.rotation.y += delta * 1.5
+	for ember in ember_pool:
+		ember.rotation.y += delta * 1.5
 
 
 ## Sky, light, and tiles live in app/stage.gd; the camera follows the head.
@@ -106,6 +105,7 @@ func _draw_one(dragon: Dragon, segments: Array, index: int) -> void:
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
 
+
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
 
@@ -123,9 +123,16 @@ func _build_hud() -> void:
 	add_child(hud)
 
 
-func _draw_ember() -> void:
-	ember.visible = session.has_ember
-	ember.position = _center(session.ember)
+func _draw_embers() -> void:
+	while ember_pool.size() < session.embers.size():
+		var ember := MeshInstance3D.new()
+		ember.mesh = meshes["ember"]
+		add_child(ember)
+		ember_pool.append(ember)
+	for i in ember_pool.size():
+		ember_pool[i].visible = i < session.embers.size()
+		if ember_pool[i].visible:
+			ember_pool[i].position = _center(session.embers[i])
 
 
 func _draw_score() -> void:
@@ -144,6 +151,6 @@ func _draw_message() -> void:
 
 func _draw_all() -> void:
 	_draw_dragon()
-	_draw_ember()
+	_draw_embers()
 	_draw_score()
 	_draw_message()

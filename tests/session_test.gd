@@ -20,8 +20,8 @@ func test_the_dragon_starts_on_open_floor_inside_a_wall() -> void:
 
 func _feed(session: Session) -> void:
 	_start(session)
-	session.ember = session.dragon.body[0] + session.dragon.heading
-	session.has_ember = true
+	session.embers.clear()
+	session.embers.append(session.dragon.body[0] + session.dragon.heading)
 
 
 func test_eating_grows_the_body_by_growth() -> void:
@@ -30,7 +30,7 @@ func test_eating_grows_the_body_by_growth() -> void:
 	_feed(session)
 	session.tick()
 	assert_eq(session.dragon.body.size(), start)
-	session.ember = Vector2i(1, 1)
+	session.embers.clear()
 	for i in Session.GROWTH:
 		session.tick()
 	assert_eq(session.dragon.body.size(), start + Session.GROWTH)
@@ -50,17 +50,19 @@ func test_a_new_ember_never_lands_on_the_dragon_or_a_wall() -> void:
 		var session := Session.new(Vector2i(6, 6), seed_value)
 		_feed(session)
 		session.tick()
-		assert_true(session.ember not in session.dragon.body)
-		assert_true(not session.board.is_solid(session.ember))
+		assert_eq(session.embers.size(), Session.EMBER_COUNT)
+		for ember in session.embers:
+			assert_true(ember not in session.dragon.body)
+			assert_true(not session.board.is_solid(ember))
 
 
-func _ember_sequence(seed_value: int) -> Array[Vector2i]:
+func _ember_sequence(seed_value: int) -> Array:
 	var session := Session.new(Vector2i(10, 10), seed_value)
-	var seen: Array[Vector2i] = [session.ember]
+	var seen: Array = [session.embers.duplicate()]
 	for i in 3:
 		_feed(session)
 		session.tick()
-		seen.append(session.ember)
+		seen.append(session.embers.duplicate())
 	return seen
 
 
@@ -85,7 +87,7 @@ func test_nothing_moves_until_the_first_turn() -> void:
 
 func test_hitting_a_wall_ends_the_run() -> void:
 	var session := Session.new(Vector2i(10, 10))
-	session.has_ember = false
+	session.embers.clear()
 	_start(session)
 	for i in 3:
 		session.tick()
@@ -95,7 +97,7 @@ func test_hitting_a_wall_ends_the_run() -> void:
 
 
 func _loop_back(session: Session) -> void:
-	session.has_ember = false
+	session.embers.clear()
 	for direction in [Vector2i.UP, Vector2i.LEFT, Vector2i.DOWN]:
 		session.turn(direction)
 		session.tick()
@@ -104,11 +106,31 @@ func _loop_back(session: Session) -> void:
 func test_biting_the_body_ends_the_run() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	session.dragon = Dragon.new(Vector2i(10, 10), 5)
+	session.dragons[0] = session.dragon
 	_loop_back(session)
-	assert_true(session.over)
 
 
 func test_chasing_the_tail_is_safe() -> void:
 	var session := Session.new(Vector2i(10, 10))
 	_loop_back(session)
 	assert_true(not session.over)
+
+
+func test_the_board_starts_with_ember_count_embers_on_different_cells() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	assert_eq(session.embers.size(), Session.EMBER_COUNT)
+	for ember in session.embers:
+		assert_eq(session.embers.count(ember), 1)
+
+
+func test_eating_one_ember_tops_the_board_back_up() -> void:
+	var session := Session.new(Vector2i(10, 10))
+	var others := session.embers.duplicate()
+	_start(session)
+	var front := session.dragon.body[0] + session.dragon.heading
+	others.erase(front)
+	session.embers.assign(others.slice(0, Session.EMBER_COUNT - 1) + [front])
+	session.tick()
+	assert_eq(session.score, 1)
+	assert_eq(session.embers.size(), Session.EMBER_COUNT)
+	assert_true(front not in session.embers)

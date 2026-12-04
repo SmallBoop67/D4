@@ -6,13 +6,13 @@ extends RefCounted
 
 const GROWTH := 2  # cells added per ember eaten
 const SCORE_PER_EMBER := 1
+const EMBER_COUNT := 3
 
 var board: Board
 var dragon: Dragon  # the player's
 var dragons: Array[Dragon] = []  # the player first, then the rival if there is one
 var controllers: Array[Controller] = []  # same order as dragons; null = driven by input
-var ember := Vector2i.ZERO
-var has_ember := false
+var embers: Array[Vector2i] = []
 var score := 0
 var rng := RandomNumberGenerator.new()
 var started := false
@@ -30,7 +30,7 @@ func _init(grid_size: Vector2i, seed_value := 121, rival: Controller = null) -> 
 		var start := Vector2i(grid_size.x / 2, grid_size.y * 3 / 4)
 		dragons.append(Dragon.new(grid_size, 4, start, Vector2i.LEFT))
 		controllers.append(rival)
-	_place_ember()
+	_fill_embers()
 
 
 ## player's first turn also starts the run
@@ -78,11 +78,12 @@ func tick() -> void:
 		over = true
 		return
 	for d in dragons:
-		if d.alive and has_ember and d.body[0] == ember:
+		if d.alive and d.body[0] in embers:
+			embers.erase(d.body[0])
 			if d == dragon:
 				score += SCORE_PER_EMBER
 			d.grow(GROWTH)
-			_place_ember()
+	_fill_embers()
 
 
 ## Decide who crashed on the post-move world, then apply all deaths at once.
@@ -107,14 +108,15 @@ func _resolve() -> void:
 
 
 ## Put the ember on a random open cell. Not solid and not under any living dragon
-func _place_ember() -> void:
+func _fill_embers() -> void:
 	var open_cells: Array[Vector2i] = []
 	for cell: Vector2i in board.tiles:
-		if not board.is_solid(cell) and not _under_a_dragon(cell):
+		if not board.is_solid(cell) and not _under_a_dragon(cell) and cell not in embers:
 			open_cells.append(cell)
-	has_ember = not open_cells.is_empty()
-	if has_ember:
-		ember = open_cells[rng.randi_range(0, open_cells.size() - 1)]
+	while embers.size() < EMBER_COUNT and not open_cells.is_empty():
+		var pick := rng.randi_range(0, open_cells.size() - 1)
+		embers.append(open_cells[pick])
+		open_cells.remove_at(pick)
 
 
 func _under_a_dragon(cell: Vector2i) -> bool:
