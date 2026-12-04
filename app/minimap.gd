@@ -44,8 +44,8 @@ func _paint_tiles() -> void:
 
 ## paints / accentuates the ember
 func _paint_ember() -> void:
-	if session.has_ember:
-		draw_rect(_cell_rect(session.ember).grow(1), EMBER)
+	for cell in session.embers:
+		draw_rect(_cell_rect(cell).grow(1), EMBER)
 
 
 ## paints the dragon

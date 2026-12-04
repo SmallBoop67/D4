@@ -107,7 +107,6 @@ func _draw_one(dragon: Dragon, segments: Array, index: int) -> void:
 		segment.rotation.y = placed[i][1] * PI / 2
 
 
-
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
 
