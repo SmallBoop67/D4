@@ -5,8 +5,7 @@ to learn where your project is headed. Replace each _italic prompt_.
 
 ## Target
 
-_One or two sentences: what is this creature, what does it eat, where does it live,
-and what should playing feel like?_
+Our creature will be a phoenix that lives in a volcanic region. It's source of food will be embers that can be found lying on the ground.
 
 ## Menu choices
 
@@ -38,7 +37,7 @@ already here from the starter; keep them accurate as you change things.
 | over | the run has ended: head hit a wall or a body part. Ticks change nothing once over | `Session.over` |
 | crash | head hits solid tile (wall) or body cell | `Session.tick()` |
 | restart | spacebar after a crash starts a new session on the board with a new seed | `_restart()` in `app/main.gd` |
-| rival | builds the rival's pieces and color palette | `RIVAL`, `RIVAL_SWAP`, `def rival(build)` in `tools/build_art.py` |
+| rival | builds the rival's pieces and color palette. the rival is an opponent AI which competes for food | `RIVAL`, `RIVAL_SWAP`, `def rival(build)` in `tools/build_art.py` |
 | draw_one | helper function for draw_dragon which now focuses on drawing each dragon | `_draw_one()` in `app/main.gd` |
 | controller | decides which way a dragon should face this tick | `core/controllers/controller.gd` |
 | steer | AI steering system for the rival | `steer()` in `core/controllers/greedy_controller.gd` |
@@ -46,10 +45,9 @@ already here from the starter; keep them accurate as you change things.
 | distance | helper function that returns distance for steer | `_distance()` in `core/controllers/greedy_controller.gd` |
 | alive | bool status on whether or not they're alive | `alive` in `core/dragon.gd` |
 | grow | function that tells whether or not to increase length of dragon | `grow()` in `core/dragon.gd` |
-| growth | cells added per ember eaten | `GROWTH` in `core/session.gd` |
 | turn | function that dictates the first turn and starts the run | `turn()` in `core/session.gd` |
 | opponent | controllers use this to look around for rival | `opponent()` in `core/session.gd` |
-| crashes | determines whether or not they collide with a cell based off is_open() | `crashes_()` in `core/session.gd` |
+| crashes | determines whether or not they collide with a cell based off is_open() | `crashes()` in `core/session.gd` |
 
 ## Where things live
 
@@ -59,6 +57,14 @@ one to the other in your project?_
 ## Adding a tile kind
 
 _The steps a teammate would follow, naming your actual files._
+
+1. In `core/board.gd`:
+ add a row to `TILES` (e.g. `"lava": {"solid": true}`). Solidity determines if embers can spawn on it and if the phoenix crashes with it.
+2. In `tools/build_art.py`:
+ add materials to `make_materials()` with `pbr_materials(...)`, each under an unused single letter key. Emission values above 1 will have a strong glow in game. Next, make a builder (e.g. `def build_lava(bm)`) that calls `voxels(...)` with layers. Floor tiles use `below_ground=1` so its top face sits at z = 0. Lastly, register it in `TILES` with the name matching what you entered into `core/board.gd` just now.
+3. Run `deno task art`, then `deno task kit` to check a preview of the pieces
+4. In `core/board.gd` set some cells to `"lava"`, for example, there within `bordered()`
+5. Add a test in `tests/board_test.gd` or `tests/session_test.gd`
 
 ## Patterns, and what they bought us
 
