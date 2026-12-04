@@ -14,10 +14,12 @@ const FRAME := Color(1, 1, 1, 0.6)
 
 var session: Session = null
 
+
 func show_session(s: Session) -> void:
 	session = s
 	size = Vector2(s.board.size * CELL_PX)
 	queue_redraw()
+
 
 func _draw() -> void:
 	if session == null:
@@ -27,9 +29,11 @@ func _draw() -> void:
 	_paint_dragons()
 	draw_rect(Rect2(Vector2.ZERO, size), FRAME, false)
 
+
 ## map square covering grid cell
 func _cell_rect(cell: Vector2i) -> Rect2:
 	return Rect2(Vector2(cell * CELL_PX), Vector2.ONE * CELL_PX)
+
 
 ## paints board tiles in matching color
 func _paint_tiles() -> void:
@@ -37,10 +41,12 @@ func _paint_tiles() -> void:
 	for cell in tiles:
 		draw_rect(_cell_rect(cell), TILE_COLORS.get(tiles[cell], UNKNOWN_TILE))
 
+
 ## paints / accentuates the ember
 func _paint_ember() -> void:
 	if session.has_ember:
 		draw_rect(_cell_rect(session.ember).grow(1), EMBER)
+
 
 ## paints the dragon
 func _paint_dragons() -> void:

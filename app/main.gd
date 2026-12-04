@@ -17,6 +17,7 @@ var meshes := {}  # kit piece name -> Mesh, shared by everything that shows it (
 var segment_pools: Array = []  # one array of MeshInstance3D per dragon
 var camera := Camera3D.new()
 var ember := MeshInstance3D.new()
+var minimap := Minimap.new()
 var score_label := Label.new()
 var message := Label.new()
 var _clock := 0.0
@@ -106,6 +107,7 @@ func _draw_one(dragon: Dragon, segments: Array, index: int) -> void:
 		segment.position = _center(cell)
 		segment.rotation.y = placed[i][1] * PI / 2
 
+
 func _center(cell: Vector2i) -> Vector3:
 	return Vector3(cell.x + 0.5, 0, cell.y + 0.5)
 
@@ -121,6 +123,12 @@ func _build_hud() -> void:
 	message.add_theme_font_size_override("font_size", 40)
 	hud.add_child(message)
 	add_child(hud)
+
+	minimap.show_session(session)
+	hud.add_child(minimap)
+	minimap.set_anchors_and_offsets_preset(
+		Control.PRESET_TOP_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 16
+	)
 
 
 func _draw_ember() -> void:
@@ -147,3 +155,4 @@ func _draw_all() -> void:
 	_draw_ember()
 	_draw_score()
 	_draw_message()
+	minimap.show_session(session)
