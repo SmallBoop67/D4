@@ -3,7 +3,7 @@
 class_name Minimap
 extends Control
 
-const CELL_PX := 8
+const CELL_PX := 4
 const TILE_COLORS := {"floor": Color("2b2522"), "wall": Color("0e0b10")}
 
 const UNKNOWN_TILE := Color.MAGENTA
