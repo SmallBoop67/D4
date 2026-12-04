@@ -17,8 +17,8 @@ func steer(session: Session, dragon: Dragon) -> void:
 		if session.crashes(dragon, cell):
 			continue
 		var score := 0.0
-		if session.has_ember:
-			score = -float(_distance(cell, session.ember))
+		if not session.embers.is_empty():
+			score = -float(_nearest(cell, session.embers))
 		var room := _room(session, cell, dragon.body.size())
 		if room < dragon.body.size():
 			score += TRAPPED + room  # if every way is a trap, pick the roomiest
@@ -45,6 +45,14 @@ func _room(session: Session, from: Vector2i, enough: int) -> int:
 				seen[next] = true
 				frontier.append(next)
 	return seen.size()
+
+
+## the rival chases whichever one it can reach first
+func _nearest(from: Vector2i, cells: Array[Vector2i]) -> int:
+	var best: int = 1 << 30
+	for cell in cells:
+		best = mini(best, _distance(from, cell))
+	return best
 
 
 func _distance(a: Vector2i, b: Vector2i) -> int:
