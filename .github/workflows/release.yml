@@ -1,0 +1,39 @@
+name: Release to itch.io
+on: 
+  push:
+    tags: ["v*"]
+permissions:
+  contents: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Deno
+        uses: denoland/setup-deno@v2.0.5
+        with:
+          deno-version: v2.9.7
+      - name: Setup uv (for gdtoolkit lint and format)
+        uses: astral-sh/setup-uv@v10.3.3 # it publishes no floating major tag
+        with:
+          enable-cache: false # nothing to key it on: uvx only fetches the small GDScript linter
+      - name: Cache Godot in .tools/
+        uses: actions/cache@v6
+        with:
+          path: .tools
+          key: godot-${{ runner.os }}-${{ hashFiles('scripts/godot.ts') }}
+      - name: Download pinned Godot and its web template
+        run: deno task setup
+      - name: Run CI checks and export the web build
+        run: deno task ci
+      - name: Download butler
+        run: |
+          curl -L -o butler.zip https://broth.itch.zone/butler/linux-amd64/LATEST/archive/default
+          unzip butler.zip -d butler
+          chmod +x butler/butler
+      - name: Upload to itch.io
+        run: ./butler/butler push dist parzixval/d4testproject:html5 --userversion $GITHUB_REF_NAME
+        env:
+          BUTLER_API_KEY: ${{ secrets.BUTLER_API_KEY }}
