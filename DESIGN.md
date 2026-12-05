@@ -14,8 +14,8 @@ Two items from two different groups (see the D4 guide's "The menu" tab).
 
 | Item | Group | Done when (in your words) |
 | --- | --- | --- |
+| Release Pipeline | Process | When a version tag is pushed, Github Actions updates Github Pages/itch.io, with changes listed in CHANGELOG.md |
 | Rival | Systems | Rival blue snake that tries to steal your embers where collision results in death and headon collisions are decided by who is longer |
-| _item_ | _group_ | _what you will be able to show_ |
 
 ## Words we use
 
