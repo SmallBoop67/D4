@@ -1,8 +1,16 @@
-# D4 dev starter (proof of concept)
+# D4 Snake Game
 
-A voxel dragon on a grid, snake rules: Godot and Blender, driven from text, with the same task
-habits as D3. The dragon moves and turns; food, growth, and collisions are yours to add,
-in `core/session.gd`.
+## D4 dev starter (proof of concept)
+
+A voxel dragon on a grid, snake rules: Godot and Blender, driven from text. The dragon moves and turns;with food, growth, and collisions, in `core/session.gd`.
+Additions include a rival snake AI and minimap.
+
+## Where to play
+
+- [Github Pages](https://smallboop67.github.io/D4/)
+- [itch.io](https://parzixval.itch.io/d4testproject)
+
+## Commands
 
 | You want to | Run | What happens |
 | --- | --- | --- |
@@ -24,6 +32,14 @@ push to `main` runs `.github/workflows/deploy.yml`: the same `deno task ci` on G
 deploy of `dist/` to Pages. The optional review bot
 (`.github/workflows/review-bot.yml`, guided by `REVIEWBOT.md`) comments on each push
 once you set it up; until then it shows a red X that says nothing about your code.
+
+## Releasing
+
+1. Update CHANGELOG.md
+2. Push to main
+3. Push a new version tag
+
+Version tag publishes to itch.io.
 
 ## Editor
 
