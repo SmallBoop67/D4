@@ -1,6 +1,5 @@
 extends "res://tests/test_case.gd"
 
-
 const SIZE := Vector2i(20, 20)
 
 
@@ -118,4 +117,3 @@ func test_rival_death_does_not_end_the_run() -> void:
 	assert_true(not s.dragons[1].alive)
 	assert_true(s.dragons[0].alive)
 	assert_true(not s.over)
-    
