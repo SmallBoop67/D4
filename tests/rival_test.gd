@@ -3,7 +3,6 @@ extends "res://tests/test_case.gd"
 const SIZE := Vector2i(20, 20)
 
 
-## A started session with a rival, no embers, and the rival's AI switched off so the tests exercise the collision rules.
 func _session() -> Session:
 	var s := Session.new(SIZE, 1, GreedyController.new())
 	s.started = true
